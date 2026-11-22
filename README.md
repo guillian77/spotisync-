@@ -302,3 +302,41 @@ connexion. Spotisync ne bloque plus sur ces pistes :
 - **optionnel** : déposer un `cookies.txt` (format Netscape) dans `/config` suffit à activer
   l'authentification pour spotDL (`--cookie-file`) et yt-dlp (`--cookies`) — aucune variable à
   renseigner.
+
+## API JSON v1 (v0.14.0)
+
+Permet à un agent ou un script d'ajouter de la musique et de lancer un téléchargement.
+Périmètre volontairement fermé : **chercher, ajouter, lancer**. Aucune route ne supprime.
+
+### Jeton
+
+Généré au premier appel dans `/config/api_token` (`/mnt/user/appdata/spotisync/api_token`),
+ou imposé par la variable `SPOTISYNC_API_TOKEN`. En-tête accepté :
+`X-API-Token: <jeton>` ou `Authorization: Bearer <jeton>`.
+
+### Routes
+
+- `GET  /api/v1/ping` — version et état ;
+- `GET  /api/v1/status` — bibliothèque + lot en cours ;
+- `GET  /api/v1/search?q=` — recherche locale ;
+- `POST /api/v1/resolve` `{"query": "...", "limit": 8}` — candidats à confirmer.
+
+  `query` accepte : un lien/ID **d'album** ou de **playlist** Spotify (lus via la page
+  embed, 50 titres max) ; un lien **YouTube** ; sinon du texte libre, recherché sur
+  YouTube Music (titre, artistes, album, durée, `video_id`).
+
+- `POST /api/v1/tracks` `{"tracks": [...]}` — ajoute à la file (`status=pending`), sans doublon
+  (clé `title` + `key_norm`, ou `spotify_id`) ;
+- `POST /api/v1/downloads` `{"action": "start"|"stop", "limit": 1, "track_ids": [..]}` — lance ou
+  arrête ; `409` si un lot tourne déjà.
+
+### Exemple
+
+```bash
+export SPOTISYNC_URL=http://192.168.1.80:8095
+export SPOTISYNC_API_TOKEN=$(cat /mnt/user/appdata/spotisync/api_token)
+python scripts/api_client.py resolve "daft punk get lucky" --limit 3
+python scripts/api_client.py add --json '{"tracks":[{"title":"Get Lucky","artists":"Daft Punk"}]}'
+python scripts/api_client.py start --limit 1
+python scripts/api_client.py status
+```

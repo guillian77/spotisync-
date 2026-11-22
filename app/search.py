@@ -85,11 +85,17 @@ def _find_key(node, key: str):
     return None
 
 
-def fetch_spotify_playlist(playlist_id: str) -> dict:
-    """Lit la playlist publique via open.spotify.com/embed. Limite : 50 premiers titres."""
-    if not _SP_ID.match(playlist_id or ""):
-        raise ValueError("Identifiant de playlist Spotify invalide")
-    url = f"https://open.spotify.com/embed/playlist/{playlist_id}"
+def fetch_spotify_collection(kind: str, ident: str) -> dict:
+    """Lit une playlist ou un album public via open.spotify.com/embed (50 titres max).
+
+    `kind` vaut « playlist » ou « album ». La page d'une piste seule n'expose pas de
+    liste : elle est refusée en amont.
+    """
+    if kind not in ("playlist", "album"):
+        raise ValueError("Type Spotify non pris en charge")
+    if not _SP_ID.match(ident or ""):
+        raise ValueError(f"Identifiant de {kind} Spotify invalide")
+    url = f"https://open.spotify.com/embed/{kind}/{ident}"
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "fr"})
     with urllib.request.urlopen(req, timeout=25) as resp:
         html = resp.read().decode("utf-8", errors="replace")
@@ -97,8 +103,8 @@ def fetch_spotify_playlist(playlist_id: str) -> dict:
     data = _next_data(html)
     entity = _find_key(data, "trackList")
     if not isinstance(entity, list):
-        raise ValueError("Aucune piste lisible dans cette page (playlist privée ?)")
-    name = _find_key(data, "name") or f"Playlist {playlist_id}"
+        raise ValueError(f"Aucune piste lisible dans ce {kind} (contenu privé ?)")
+    name = _find_key(data, "name") or f"{kind.capitalize()} {ident}"
     cover = ""
     cover_art = _find_key(data, "coverArt") or {}
     if isinstance(cover_art, dict):
@@ -118,8 +124,13 @@ def fetch_spotify_playlist(playlist_id: str) -> dict:
             "explicit": 1 if item.get("isExplicit") else 0,
             "playable": bool(item.get("isPlayable", True)),
         })
-    return {"id": playlist_id, "name": str(name), "cover": cover, "tracks": tracks,
+    return {"id": ident, "kind": kind, "name": str(name), "cover": cover, "tracks": tracks,
             "truncated": len(tracks) >= 50}
+
+
+def fetch_spotify_playlist(playlist_id: str) -> dict:
+    """Lit la playlist publique via open.spotify.com/embed. Limite : 50 premiers titres."""
+    return fetch_spotify_collection("playlist", playlist_id)
 
 
 def spotify_embed_tracks(playlist: dict) -> list[dict]:

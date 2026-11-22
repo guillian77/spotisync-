@@ -12,11 +12,12 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import (config, db, downloader, importer, metadata, notify, search,
+from . import (api, config, db, downloader, importer, metadata, notify, search,
                 spotify, sync)
 from .downloader import manager
 
 app = FastAPI(title=config.APP_NAME, version=config.VERSION)
+app.include_router(api.router)
 BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=str(BASE / "templates"))
 
