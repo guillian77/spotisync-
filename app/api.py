@@ -34,8 +34,12 @@ _YT_VIDEO = re.compile(r"(?:youtube\.com/watch\?v=|youtu\.be/)([A-Za-z0-9_-]{11}
 
 # --- authentification -------------------------------------------------------
 
-def expected_token() -> str:
-    """Jeton d'API : variable d'environnement prioritaire, sinon fichier /config/api_token."""
+def ensure_token() -> str:
+    """Crée le jeton s'il n'existe pas encore ; appelé au démarrage.
+
+    La création ne doit pas dépendre d'un appel authentifié : sans jeton, la première
+    requête est refusée avant d'avoir pu le générer (d'où un fichier introuvable).
+    """
     env = (os.environ.get("SPOTISYNC_API_TOKEN", "") or "").strip()
     if env:
         return env
@@ -47,6 +51,11 @@ def expected_token() -> str:
         except OSError:
             pass
     return TOKEN_FILE.read_text(encoding="utf-8").strip()
+
+
+def expected_token() -> str:
+    """Jeton d'API : variable d'environnement prioritaire, sinon fichier /config/api_token."""
+    return ensure_token()
 
 
 def require_token(authorization: str = Header(""), x_api_token: str = Header("")) -> None:

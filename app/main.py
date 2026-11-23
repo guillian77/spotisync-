@@ -34,6 +34,7 @@ templates.env.globals["status_label"] = status_label
 def _startup() -> None:
     config.ensure_dirs()
     db.init()
+    api.ensure_token()      # le jeton d'API existe dès le premier démarrage
     sync.scheduler.start()
     threading.Thread(target=_resume_on_start, daemon=True).start()
 

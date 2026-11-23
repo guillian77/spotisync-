@@ -120,3 +120,13 @@ def test_no_destructive_route_is_exposed():
         methods = set(client.get("/openapi.json").json()["paths"][path])
         if path.startswith("/api/v1"):
             assert "delete" not in methods, f"{path} expose DELETE"
+
+
+def test_token_file_is_created_at_startup(monkeypatch, tmp_path):
+    """Le jeton doit exister sans qu'aucune requête authentifiée n'ait eu lieu."""
+    monkeypatch.delenv("SPOTISYNC_API_TOKEN", raising=False)
+    monkeypatch.setattr("app.api.TOKEN_FILE", tmp_path / "api_token")
+    from app import api as api_module
+    token = api_module.ensure_token()
+    assert token and (tmp_path / "api_token").read_text() == token
+    assert api_module.expected_token() == token        # stable d'un appel à l'autre
