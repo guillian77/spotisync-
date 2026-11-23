@@ -130,3 +130,43 @@ def test_token_file_is_created_at_startup(monkeypatch, tmp_path):
     token = api_module.ensure_token()
     assert token and (tmp_path / "api_token").read_text() == token
     assert api_module.expected_token() == token        # stable d'un appel à l'autre
+
+
+def test_patch_track_updates_db_and_file(tmp_path, monkeypatch):
+    """Corriger l'album doit mettre à jour la base ET les tags du fichier."""
+    tid = db.qx("INSERT INTO tracks(spotify_id,title,artists,album,status,key_norm,file_path) "
+                "VALUES('patch1','OHMA TOKITA','GIMS','LE NORD SE SOUVIENT','done','x',NULL)")
+    called = {}
+
+    def fake_write(path, info):
+        called["path"], called["info"] = str(path), dict(info)
+
+    monkeypatch.setattr("app.api.metadata.write_tags", fake_write)
+    monkeypatch.setattr("app.api.metadata.read_tags",
+                        lambda p: {"title": "OHMA TOKITA", "artist": "GIMS", "album": "",
+                                   "album_artist": "", "track": 1, "disc": 1, "year": ""})
+
+    audio = tmp_path / "ohma.mp3"
+    audio.write_bytes(b"x" * 512)
+    db.qx("UPDATE tracks SET file_path=? WHERE id=?", (str(audio), tid))
+
+    r = client.patch("/api/v1/tracks/%d" % tid, headers=AUTH,
+                     json={"album": "LE NORD SE SOUVIENT : L'ODYSSÉE", "album_artist": "GIMS",
+                           "track_no": 11})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["file_tagged"] is True and "album" in body["updated"]
+
+    row = db.q1("SELECT album, album_artist, track_no FROM tracks WHERE id=?", (tid,))
+    assert row["album"] == "LE NORD SE SOUVIENT : L'ODYSSÉE"
+    assert row["track_no"] == 11
+    assert called["info"]["album"] == "LE NORD SE SOUVIENT : L'ODYSSÉE"
+    assert called["info"]["track"] == 11
+
+
+def test_patch_unknown_track_and_empty_payload():
+    assert client.patch("/api/v1/tracks/999999", headers=AUTH,
+                        json={"album": "X"}).status_code == 404
+    tid = db.qx("INSERT INTO tracks(spotify_id,title,artists,status) "
+                "VALUES('patch2','T','A','done')")
+    assert client.patch(f"/api/v1/tracks/{tid}", headers=AUTH, json={}).status_code == 422

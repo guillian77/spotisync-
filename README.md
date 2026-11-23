@@ -340,3 +340,10 @@ python scripts/api_client.py add --json '{"tracks":[{"title":"Get Lucky","artist
 python scripts/api_client.py start --limit 1
 python scripts/api_client.py status
 ```
+
+### Correction des métadonnées (v0.15.0)
+
+`PATCH /api/v1/tracks/{id}` accepte `title`, `artists`, `album`, `album_artist`, `track_no`,
+`disc_no`, `year`. La base est mise à jour **et** les tags du fichier sont réécrits (mutagen),
+sans retélécharger l'audio. Utile pour regrouper des titres téléchargés depuis un single ou une
+édition courte sous l'album d'origine.

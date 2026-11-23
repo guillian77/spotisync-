@@ -91,6 +91,17 @@ class ResolveIn(BaseModel):
     limit: int = 8
 
 
+class TrackPatch(BaseModel):
+    """Correction des métadonnées d'une piste déjà en bibliothèque."""
+    title: str | None = None
+    artists: str | None = None
+    album: str | None = None
+    album_artist: str | None = None
+    track_no: int | None = None
+    disc_no: int | None = None
+    year: str | None = None
+
+
 class DownloadIn(BaseModel):
     action: Literal["start", "stop"] = "start"
     limit: int | None = None
@@ -250,6 +261,49 @@ def add_tracks(body: TracksIn, _: None = Depends(require_token)):
             created += 1 if new else 0
     return {"received": len(body.tracks), "ids": ids, "created": created,
             "updated": len(ids) - created, "playlist": body.playlist}
+
+
+@router.patch("/tracks/{tid}")
+def patch_track(tid: int, body: TrackPatch, _: None = Depends(require_token)):
+    """Corrige titre/artistes/album d'une piste, en base **et** dans le fichier audio."""
+    row = db.q1("SELECT * FROM tracks WHERE id=?", (tid,))
+    if row is None:
+        raise HTTPException(status_code=404, detail="Piste inconnue")
+
+    changes = {k: v for k, v in body.model_dump().items() if v not in (None, "")}
+    if not changes:
+        raise HTTPException(status_code=422, detail="Aucun champ à modifier")
+
+    cols, args = [], []
+    for column, value in changes.items():
+        cols.append(f"{column}=?")
+        args.append(value)
+    if "title" in changes or "artists" in changes:
+        cols.append("key_norm=?")
+        args.append(metadata.norm_key(changes.get("title") or row["title"],
+                                      changes.get("artists") or row["artists"] or ""))
+    cols.append("updated_at=?")
+    args.append(_now())
+    args.append(tid)
+    db.qx(f"UPDATE tracks SET {', '.join(cols)} WHERE id=?", tuple(args))
+
+    tagged = False
+    path = row["file_path"]
+    if path and Path(path).exists():
+        info = metadata.read_tags(path)                     # on relit pour ne rien perdre
+        info["title"] = changes.get("title") or info.get("title") or row["title"]
+        info["artist"] = changes.get("artists") or info.get("artist") or row["artists"] or ""
+        info["album"] = changes.get("album") or info.get("album") or row["album"] or ""
+        info["album_artist"] = (changes.get("album_artist") or info.get("album_artist")
+                                or info["artist"])
+        info["track"] = changes.get("track_no") or info.get("track") or row["track_no"] or 1
+        info["disc"] = changes.get("disc_no") or info.get("disc") or row["disc_no"] or 1
+        info["year"] = changes.get("year") or info.get("year") or ""
+        metadata.write_tags(path, info)
+        tagged = True
+
+    return {"id": tid, "updated": sorted(changes), "file_tagged": tagged,
+            "file_path": path if tagged else None}
 
 
 @router.post("/downloads")
