@@ -96,3 +96,32 @@ select:focus-visible {
   cursor: pointer;
 }
 .toast__close:hover { color: #fff; }
+
+/* --- lecteur audio (v0.16.0) ---------------------------------------------- */
+/* #player reste en display:none quand l'attribut hidden est posé : ne jamais
+   forcer display ici, la mise en page est portée par son enfant flex. */
+#player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(15, 23, 42, .97);
+  border-top: 1px solid #1e293b;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+  animation: player-in .16s ease-out both;
+}
+@keyframes player-in {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.player-audio {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 2.25rem;
+}
+body.player-open { padding-bottom: 4.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  #player { animation: none; }
+}

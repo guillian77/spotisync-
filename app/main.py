@@ -1,5 +1,6 @@
 """Application web Spotisync (FastAPI + HTMX)."""
 import json
+import mimetypes
 import os
 import time
 from pathlib import Path
@@ -7,8 +8,9 @@ from urllib.parse import quote_plus, urlencode
 
 import threading
 
-from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
+                               RedirectResponse)
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -281,6 +283,30 @@ def library(request: Request, q: str = "", status: str = "", page: int = 1):
     if request.headers.get("HX-Request") == "true":
         return render(request, "_library_results.html", **ctx)
     return render(request, "library.html", **ctx)
+
+
+@app.get("/library/{tid}/audio")
+def library_audio(tid: int):
+    """Sert le fichier audio d'une piste pour l'écoute dans le navigateur.
+
+    FileResponse gère les requêtes Range (206) : la barre de lecture peut se déplacer.
+    Seuls les fichiers situés sous le dossier musique sont servis (aucun chemin hors
+    racine, même si la base était corrompue ou modifiée à la main).
+    """
+    row = db.q1("SELECT file_path, status FROM tracks WHERE id=?", (tid,))
+    if row is None or not row["file_path"]:
+        raise HTTPException(status_code=404, detail="Piste sans fichier")
+    try:
+        real = Path(row["file_path"]).resolve(strict=True)
+        root = Path(db.setting("music_dir")).resolve()
+    except (OSError, RuntimeError):
+        raise HTTPException(status_code=404, detail="Fichier introuvable") from None
+    if not real.is_file() or not real.is_relative_to(root):
+        raise HTTPException(status_code=404, detail="Fichier introuvable")
+    media, _ = mimetypes.guess_type(real.name)
+    # nom de téléchargement = titre ; la lecture reste en ligne (inline)
+    return FileResponse(real, media_type=media or "application/octet-stream",
+                        headers={"Content-Disposition": "inline"})
 
 
 @app.post("/library/scan")

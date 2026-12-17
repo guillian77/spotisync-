@@ -31,6 +31,16 @@
         </td>
         <td class="px-3 py-2 text-right whitespace-nowrap">
           <div class="flex items-center justify-end gap-1">
+          {% if t.status == 'done' and t.file_path %}
+          <button type="button" data-play="/library/{{ t.id }}/audio"
+                  data-title="{{ t.title }}" data-artist="{{ t.artists or '' }}"
+                  class="inline-flex items-center justify-center h-7 w-7 rounded bg-slate-800 hover:bg-emerald-900/60 text-emerald-300"
+                  title="Écouter" aria-label="Écouter {{ t.title|e }}">
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.6v10.8l9-5.4z"/>
+            </svg>
+          </button>
+          {% endif %}
           {% if t.status == 'done' %}
           <form method="post" action="/library/{{ t.id }}/redownload" class="m-0"
                 data-confirm="Corriger « {{ t.title|e }} » ? L'app retente une autre source, l'ancien fichier part en quarantaine.">

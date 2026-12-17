@@ -174,5 +174,57 @@
   };
 })();
 </script>
+<!-- Lecteur audio (v0.16.0) : barre fixe, alimentée par le bouton ▶ de la bibliothèque -->
+<div id="player" hidden>
+  <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-3">
+    <audio id="player-audio" class="player-audio" controls preload="none"></audio>
+    <div class="min-w-0 flex-1 text-xs">
+      <div id="player-title" class="text-white truncate"></div>
+      <div id="player-artist" class="text-slate-400 truncate"></div>
+    </div>
+    <button type="button" id="player-close" class="shrink-0 h-8 w-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white"
+            title="Fermer le lecteur" aria-label="Fermer le lecteur">✕</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var bar = document.getElementById('player');
+  var audio = document.getElementById('player-audio');
+  if (!bar || !audio) return;
+  var titleEl = document.getElementById('player-title');
+  var artistEl = document.getElementById('player-artist');
+  var closeEl = document.getElementById('player-close');
+
+  // Délégation : les lignes de la bibliothèque sont remplacées par HTMX.
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-play]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    var src = btn.dataset.play;
+    if (audio.dataset.src !== src) {
+      audio.dataset.src = src;
+      audio.src = src;
+    }
+    titleEl.textContent = btn.dataset.title || '';
+    artistEl.textContent = btn.dataset.artist || '';
+    bar.hidden = false;
+    document.body.classList.add('player-open');
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {});   // lecture refusée : contrôles natifs disponibles
+  });
+
+  if (closeEl) {
+    closeEl.addEventListener('click', function () {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.dataset.src = '';
+      audio.load();
+      bar.hidden = true;
+      document.body.classList.remove('player-open');
+    });
+  }
+})();
+</script>
 </body>
 </html>

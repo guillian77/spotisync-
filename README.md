@@ -347,3 +347,11 @@ python scripts/api_client.py status
 `disc_no`, `year`. La base est mise à jour **et** les tags du fichier sont réécrits (mutagen),
 sans retélécharger l'audio. Utile pour regrouper des titres téléchargés depuis un single ou une
 édition courte sous l'album d'origine.
+
+### Écoute dans le navigateur (v0.16.0)
+
+Chaque piste terminée affiche un bouton ▶ dans *Bibliothèque* : le fichier est lu en streaming
+dans une barre fixe en bas de page (lecture, pause, déplacement, fermeture). Route sous-jacente
+`GET /library/{id}/audio` : requêtes `Range` prises en charge (206), fichier servi uniquement
+s'il se trouve sous le dossier musique (404 sinon). Les métadonnées restent dans la bibliothèque,
+aucun fichier n'est modifié par la lecture.
