@@ -364,3 +364,11 @@ se replie plus sur deux lignes, la grappe d'actions (▶ Corriger Améliorer �
 carte, et le note « N source(s) écartée(s) » est passée sous le titre (elle élargissait la
 colonne Actions au point de rogner la corbeille). Sous 576 px, la carte défile horizontalement
 au lieu de déborder.
+
+### Affichage téléphone (v0.16.2)
+
+Sous 768 px : l'en-tête passe sur deux lignes (logo + état, puis navigation) au lieu de déborder ;
+le tableau de la bibliothèque devient une liste de cartes (titre et artistes en pleine largeur,
+statut + actions sur une ligne, plus de troncature à 224 px ni de défilement horizontal) ; dans
+le lecteur, le titre et l'artiste passent au-dessus des contrôles audio. Les pages / et /library
+tiennent sans défilement horizontal de 320 à 1440 px. Le bureau (≥ 768 px) est inchangé.

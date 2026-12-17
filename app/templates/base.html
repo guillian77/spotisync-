@@ -16,39 +16,41 @@
 </head>
 <body class="bg-slate-950 text-slate-200 min-h-screen">
 <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-10">
-  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-6">
-    <a href="/" class="font-semibold tracking-tight text-white">{{ app_name }}</a>
-    <nav class="flex gap-1 text-sm">
+  {# Mobile : logo + état sur la première ligne, navigation sur la deuxième (flex-wrap).
+     Desktop (md+) : une seule ligne, navigation au centre. #}
+  <div class="max-w-6xl mx-auto px-4 py-2 md:h-14 flex flex-wrap items-center gap-x-6 gap-y-1">
+    <a href="/" class="font-semibold tracking-tight text-white shrink-0">{{ app_name }}</a>
+    <nav class="order-3 md:order-2 w-full md:w-auto flex flex-wrap gap-1 text-sm">
       {% set nav = [('/', 'Tableau de bord'), ('/playlists', 'Playlists'),
                     ('/library', 'Bibliothèque'), ('/duplicates', 'Doublons'),
                     ('/settings', 'Réglages')] %}
       {% for href, label in nav %}
         {% set active = request.url.path == href %}
-        <a href="{{ href }}" class="px-3 py-1.5 rounded-md {{ 'bg-slate-800 text-white' if active else 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">{{ label }}</a>
+        <a href="{{ href }}" class="px-3 py-1.5 rounded-md whitespace-nowrap {{ 'bg-slate-800 text-white' if active else 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">{{ label }}</a>
       {% endfor %}
     </nav>
-    <div class="ml-auto flex items-center gap-3 text-xs text-slate-400">
+    <div class="order-2 md:order-3 ml-auto flex items-center gap-2 text-xs text-slate-400 min-w-0">
       {% if account.connected %}
         {% if account.profile_ok %}
-        <span class="inline-flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full {{ 'bg-emerald-400' if account.premium else 'bg-amber-400' }}"></span>
-          {{ account.name }} · {{ account.product }}
+        <span class="inline-flex items-center gap-1.5 min-w-0">
+          <span class="w-2 h-2 shrink-0 rounded-full {{ 'bg-emerald-400' if account.premium else 'bg-amber-400' }}"></span>
+          <span class="truncate">{{ account.name }} · {{ account.product }}</span>
         </span>
         {% else %}
-        <span class="inline-flex items-center gap-1.5 text-amber-400">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          jeton obtenu · profil refusé (Premium requis)
+        <span class="inline-flex items-center gap-1.5 text-amber-400 min-w-0" title="jeton obtenu · profil refusé (Premium requis)">
+          <span class="w-2 h-2 shrink-0 rounded-full bg-amber-400"></span>
+          <span class="truncate">jeton obtenu · profil refusé (Premium requis)</span>
         </span>
         {% endif %}
       {% else %}
-        <a href="/settings" class="text-amber-400 hover:underline">Compte Spotify non lié</a>
+        <a href="/settings" class="text-amber-400 hover:underline truncate">Compte Spotify non lié</a>
       {% endif %}
-      <span class="text-slate-600">v{{ version }}</span>
+      <span class="text-slate-600 shrink-0">v{{ version }}</span>
     </div>
   </div>
 </header>
 
-<main class="max-w-6xl mx-auto px-4 py-8">
+<main class="max-w-6xl mx-auto px-4 py-6 md:py-8">
   {% block content %}{% endblock %}
 </main>
 
@@ -178,7 +180,7 @@
 <div id="player" hidden>
   <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-3">
     <audio id="player-audio" class="player-audio" controls preload="none"></audio>
-    <div class="min-w-0 flex-1 text-xs">
+    <div class="min-w-0 flex-1 text-xs player-meta">
       <div id="player-title" class="text-white truncate"></div>
       <div id="player-artist" class="text-slate-400 truncate"></div>
     </div>

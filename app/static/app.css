@@ -125,3 +125,40 @@ body.player-open { padding-bottom: 4.5rem; }
 @media (prefers-reduced-motion: reduce) {
   #player { animation: none; }
 }
+
+/* --- bibliothèque en cartes sous 768 px (v0.16.2) -------------------------- */
+/* Le tableau fixed à 5 colonnes ne tient pas sur téléphone : chaque ligne devient
+   une carte (titre en pleine largeur, puis statut + actions sur une ligne).
+   Même HTML, seule la présentation change : rien à maintenir côté serveur. */
+@media (max-width: 767px) {
+  #library-results .rounded-xl { overflow-x: visible; }
+  #library-results table,
+  #library-results tbody { display: block; width: 100%; min-width: 0 !important; }
+  #library-results thead { display: none; }
+  #library-results tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: .4rem .5rem;
+    align-items: center;
+    padding: .6rem .75rem;
+  }
+  #library-results tbody td { padding: 0; width: auto !important; }
+  /* ne pas réafficher les colonnes masquées par Tailwind (hidden md:table-cell) */
+  #library-results tbody td.hidden { display: none !important; }
+  #library-results tbody td:nth-child(1) { display: block; grid-column: 1 / -1; min-width: 0; }
+  #library-results tbody td:nth-child(4) { display: block; grid-column: 1; text-align: left; }
+  #library-results tbody td:nth-child(5) { display: block; grid-column: 2; text-align: right; }
+  /* le titre ne se tronque plus à 224 px : il passe sur deux lignes si besoin */
+  #library-results tbody td:first-child > div { max-width: none !important; white-space: normal; overflow-wrap: anywhere; }
+  #library-results tbody td:nth-child(5) > div { justify-content: flex-end; }
+}
+
+/* Téléphone : le titre passe au-dessus des contrôles audio (sinon il est écrasé) */
+@media (max-width: 767px) {
+  #player > div { flex-wrap: wrap; row-gap: .35rem; }
+  #player .player-meta { order: 1; flex: 1 1 0; min-width: 0; }
+  #player-close { order: 2; }
+  #player .player-audio { order: 3; flex: 1 0 100%; width: 100%; }
+  /* la barre mobile est plus haute (2 lignes) : le contenu ne doit pas passer dessous */
+  body.player-open { padding-bottom: 9.5rem; }
+}

@@ -23,8 +23,8 @@
 
 <form method="get" action="/search" class="mb-6 flex gap-2">
   <input name="q" placeholder="Titre, playlist, ID de playlist Spotify, lien YouTube…"
-         class="flex-1 rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm">
-  <button class="rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm px-4 py-2">Rechercher</button>
+         class="flex-1 min-w-0 rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm">
+  <button class="shrink-0 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm px-4 py-2">Rechercher</button>
 </form>
 
 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
@@ -73,12 +73,12 @@
 </div>
 
 <div class="grid md:grid-cols-2 gap-4">
-  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4 min-w-0">
     <h2 class="text-sm font-medium text-white mb-3">Derniers ajouts</h2>
     <ul class="space-y-2 text-sm">
       {% for t in recent %}
-      <li class="flex justify-between gap-3">
-        <span class="truncate"><span class="text-white">{{ t.title }}</span>
+      <li class="flex justify-between gap-3 min-w-0">
+        <span class="truncate min-w-0"><span class="text-white">{{ t.title }}</span>
           <span class="text-slate-500">— {{ t.artists }}</span></span>
         <span class="text-slate-600 text-xs shrink-0">{{ (t.updated_at or '')[0:10] }}</span>
       </li>
@@ -87,12 +87,12 @@
       {% endfor %}
     </ul>
   </div>
-  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4 min-w-0">
     <h2 class="text-sm font-medium text-white mb-3">Historique des tâches</h2>
     <ul class="space-y-2 text-sm">
       {% for r in runs %}
-      <li class="flex justify-between gap-3">
-        <span class="truncate text-slate-300">{{ r.kind }}</span>
+      <li class="flex justify-between gap-3 min-w-0">
+        <span class="truncate min-w-0 text-slate-300">{{ r.kind }}</span>
         <span class="text-xs shrink-0
           {{ 'text-emerald-400' if r.status == 'done' else 'text-rose-400' if r.status in ('error','stopped') else 'text-sky-400' }}">
           {{ status_label(r.status) }} · {{ r.done }}/{{ r.total }}{% if r.failed %} · {{ r.failed }} échecs{% endif %}
