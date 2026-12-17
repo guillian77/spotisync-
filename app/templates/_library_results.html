@@ -2,8 +2,17 @@
    rechargement, et le compteur voyage avec le tableau. #}
 <p class="text-sm text-slate-400 mb-3">{{ total }} piste(s) correspondant au filtre.</p>
 
-<div class="rounded-xl border border-slate-800 overflow-hidden">
-  <table class="w-full text-sm">
+<div class="rounded-xl border border-slate-800 overflow-x-auto">
+  <table class="w-full table-fixed text-sm min-w-[36rem]">
+    {# table-fixed : la colonne Titre absorbe la place restante et se tronque ;
+       les autres gardent une largeur fixe, sinon la grappe d'actions déborde. #}
+    <colgroup>
+      <col>
+      <col class="hidden md:table-column w-56">
+      <col class="hidden lg:table-column w-24">
+      <col class="w-24">
+      <col class="w-64">
+    </colgroup>
     <thead class="bg-slate-900 text-xs uppercase text-slate-500">
       <tr>
         <th class="text-left px-3 py-2">Titre</th>
@@ -17,12 +26,13 @@
       {% for t in tracks %}
       <tr class="hover:bg-slate-900/60">
         <td class="px-3 py-2">
-          <div class="text-white truncate max-w-md">{{ t.title }}</div>
-          <div class="text-xs text-slate-500 truncate max-w-md">{{ t.artists }}</div>
-          {% if t.error %}<div class="text-xs text-rose-400 truncate max-w-md">{{ t.error }}</div>{% endif %}
+          <div class="text-white truncate w-full max-w-sm">{{ t.title }}</div>
+          <div class="text-xs text-slate-500 truncate w-full max-w-sm">{{ t.artists }}</div>
+          {% if t.error %}<div class="text-xs text-rose-400 truncate w-full max-w-sm">{{ t.error }}</div>{% endif %}
+          {% if t.rejected %}<div class="text-[10px] text-amber-400">{{ t.rejected }} source(s) écartée(s) au téléchargement</div>{% endif %}
         </td>
         <td class="px-3 py-2 text-slate-400 hidden md:table-cell truncate max-w-56">{{ t.album }}</td>
-        <td class="px-3 py-2 text-slate-500 text-xs hidden lg:table-cell">{{ (t.added_at or '')[:10] }}</td>
+        <td class="px-3 py-2 text-slate-500 text-xs hidden lg:table-cell whitespace-nowrap">{{ (t.added_at or '')[:10] }}</td>
         <td class="px-3 py-2 text-right">
           <span class="text-xs rounded px-2 py-0.5
             {{ 'bg-emerald-900/60 text-emerald-300' if t.status == 'done'
@@ -65,7 +75,6 @@
               </svg>
             </button>
           </form>
-          {% if t.rejected %}<span class="text-[10px] text-amber-400 ml-1">{{ t.rejected }} écartée(s)</span>{% endif %}
           </div>
         </td>
       </tr>

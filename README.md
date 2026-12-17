@@ -355,3 +355,12 @@ dans une barre fixe en bas de page (lecture, pause, déplacement, fermeture). Ro
 `GET /library/{id}/audio` : requêtes `Range` prises en charge (206), fichier servi uniquement
 s'il se trouve sous le dossier musique (404 sinon). Les métadonnées restent dans la bibliothèque,
 aucun fichier n'est modifié par la lecture.
+
+### Tableau de bibliothèque stable (v0.16.1)
+
+La table est en `table-fixed` avec des largeurs de colonnes fixes (`colgroup`) : Titre absorbe
+la place restante et se tronque, Album/Ajouté/Statut/Actions gardent leur largeur. La date ne
+se replie plus sur deux lignes, la grappe d'actions (▶ Corriger Améliorer 🗑) reste dans la
+carte, et le note « N source(s) écartée(s) » est passée sous le titre (elle élargissait la
+colonne Actions au point de rogner la corbeille). Sous 576 px, la carte défile horizontalement
+au lieu de déborder.
